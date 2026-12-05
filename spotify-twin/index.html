@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotify Twin — Wrapped Matchmaker</title>
+<style>
+:root{--bg:#100d18;--panel:#1c1728;--panel2:#292039;--ink:#fff8ef;--muted:#c6b9d7;--pink:#ff70b7;--lime:#d7ff62;--orange:#ff9b62;--line:#59466d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#4a2455 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#263b48 0,transparent 28%),var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+button,input,textarea{font:inherit}.wrap{max-width:1040px;margin:22px auto;padding:0 14px}
+header{padding:26px 28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#57234d,#29213d 62%,#1d3940);position:relative;overflow:hidden}
+header:after{content:"♫";position:absolute;right:30px;top:-40px;font-size:180px;color:#ffffff12;transform:rotate(15deg)}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--lime);font-weight:bold}
+h1{font-size:clamp(34px,7vw,62px);line-height:.98;letter-spacing:-3px;margin:12px 0 10px;max-width:650px}
+header p{color:#f0ddeb;max-width:570px;margin:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav button,.btn{border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--panel);color:var(--ink);font-weight:bold;cursor:pointer}
+nav button.active,nav button:hover,.btn.primary{background:var(--lime);border-color:var(--lime);color:#21172b}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#251327}
+.btn.ghost{background:transparent}.btn:disabled{opacity:.4;cursor:not-allowed}
+main{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);min-height:550px}
+.view{display:none}.view.active{display:block}
+h2{font-size:28px;letter-spacing:-1px;margin:0 0 5px}h3{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--lime);margin:0 0 13px}
+.sub{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:bold;color:var(--muted);margin:13px 0 6px}
+input,textarea{width:100%;background:#171222;border:1px solid #665277;border-radius:9px;color:var(--ink);padding:11px;outline:none}
+input:focus,textarea:focus{border-color:var(--pink)}textarea{min-height:100px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.notice{padding:13px 15px;border-left:4px solid var(--pink);background:#35243b;border-radius:0 10px 10px 0;color:#f3dfef;font-size:13px;margin:15px 0}
+.stat{font-size:35px;font-weight:900;letter-spacing:-2px;color:var(--lime)}
+.pill{display:inline-block;border:1px solid #715b83;background:#342842;border-radius:999px;padding:5px 9px;font-size:12px;margin:3px 3px 0 0}
+.empty{padding:24px;text-align:center;border:1px dashed #705b81;border-radius:12px;color:var(--muted)}
+.match{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.match:last-child{border:0}
+.score{font-size:29px;font-weight:900;color:var(--lime)}.meter{height:8px;background:#44344f;border-radius:99px;overflow:hidden;margin:8px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lime))}
+.bigscore{font-size:clamp(58px,12vw,100px);line-height:1;font-weight:900;letter-spacing:-6px;color:var(--lime)}
+.heroresult{background:linear-gradient(135deg,#5a2454,#302444 60%,#1c4141);border:1px solid #765080;border-radius:16px;padding:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;color:#aa9ab9;font-size:11px;padding:15px}
+.hidden{display:none!important}
+@media(max-width:680px){.grid,.two{grid-template-columns:1fr}.wrap{margin:10px auto}header{padding:22px}h1{letter-spacing:-2px}.match{grid-template-columns:1fr auto}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="kicker">Your year in music, compared</div><h1>Find your<br><span style="color:var(--lime)">Spotify Twin.</span></h1><p>Turn your Spotify Wrapped into a little compatibility report. Compare your year in music with friends and find the person who had the same soundtrack.</p></header>
+<nav>
+<button class="active" data-tab="start">Start here</button><button data-tab="mywrapped">My Wrapped</button><button data-tab="friends">Friends</button><button data-tab="share">Share my data</button>
+</nav>
+<main>
+<section id="start" class="view active">
+<h2>Welcome to your musical mirror.</h2><p class="sub">A Wrapped-inspired twin finder for you and your friends.</p>
+<div class="grid">
+<div class="card"><h3>01 / Add your year</h3><p>Use your Spotify Wrapped cards as a reference and enter your top artists, tracks and genres. No Spotify login needed.</p><button class="btn primary" onclick="tab('mywrapped')">Enter my Wrapped →</button></div>
+<div class="card"><h3>02 / Swap with friends</h3><p>Each friend creates their own Wrapped profile and sends you a private share code. Import their code here.</p><button class="btn" onclick="tab('friends')">Add a friend →</button></div>
+<div class="card"><h3>03 / Reveal your twin</h3><p>We compare overlapping artists, tracks and genres, then calculate a similarity score for your friend group.</p><div class="stat">♫</div><small class="hint">Your listening year, side by side.</small></div>
+<div class="card"><h3>Your dashboard</h3><div id="dash"></div></div>
+</div>
+<div class="notice"><b>About the data:</b> Spotify Wrapped is presented as cards, not a standard downloadable data file. This version lets you transcribe the stats shown in your Wrapped. It doesn't scrape screenshots or connect to your Spotify account.</div>
+</section>
+<section id="mywrapped" class="view">
+<h2>Your 2026 Wrapped</h2><p class="sub">Fill this in using the information from your Spotify Wrapped. Lists can be separated by commas or entered one per line.</p>
+<div class="grid">
+<div class="card">
+<h3>Your listening year</h3>
+<label for="display">Your display name</label><input id="display" maxlength="40" placeholder="e.g. violetstatic">
+<label for="minutes">Minutes listened (optional)</label><input id="minutes" type="number" min="0" placeholder="e.g. 28431">
+<label for="topartist">Your No. 1 artist</label><input id="topartist" placeholder="Your top artist">
+<label for="toptrack">Your No. 1 track</label><input id="toptrack" placeholder="Your top song">
+<label for="artists">Your top artists</label><textarea id="artists" placeholder="The Smiths&#10;Radiohead&#10;The Cure&#10;Nick Cave & The Bad Seeds"></textarea>
+</div>
+<div class="card">
+<h3>Your soundtrack</h3>
+<label for="tracks">Your top tracks</label><textarea id="tracks" placeholder="There Is a Light That Never Goes Out — The Smiths&#10;Weird Fishes/Arpeggi — Radiohead"></textarea>
+<label for="genres">Your top genres</label><textarea id="genres" placeholder="Alternative rock&#10;Indie rock&#10;Post-punk"></textarea>
+<label for="bio">A note about your year (optional)</label><textarea id="bio" placeholder="The year I rediscovered 90s trip-hop..."></textarea>
+<button class="btn primary" id="save">Save my Wrapped</button><div id="savedMsg" class="hint" aria-live="polite"></div>
+</div></div>
+</section>
+<section id="friends" class="view">
+<h2>Your twin circle</h2><p class="sub">Add friends using their share code, then compare your Wrapped stats.</p>
+<div class="grid">
+<div class="card"><h3>Add a friend's Wrapped</h3><label for="friendcode">Friend's share code</label><textarea id="friendcode" placeholder="Paste their TWINWRAPPED code here"></textarea><button class="btn pink" id="add">Add friend & compare</button><div id="addmsg" class="hint" aria-live="polite"></div></div>
+<div class="card"><h3>Your closest twin</h3><div id="best" class="empty">Save your Wrapped and add a friend's data to reveal your closest match.</div></div>
+</div>
+<div class="card" style="margin-top:15px"><h3>Friend leaderboard</h3><div id="friendlist" class="empty">No friends added yet.</div></div>
+</section>
+<section id="share" class="view">
+<h2>Send your soundtrack into the world.</h2><p class="sub">Generate a code containing the Wrapped information you've chosen to share. Send it privately to a friend.</p>
+<div class="grid">
+<div class="card"><h3>Your share code</h3><p class="hint">Save your Wrapped first, then generate a share code.</p><button class="btn primary" id="generate">Generate share code</button><label for="sharecode">Your code</label><textarea id="sharecode" readonly placeholder="Your code appears here"></textarea><div class="btnrow"><button class="btn" id="copy">Copy code</button><button class="btn ghost" id="download">Download JSON</button></div><div id="sharemsg" class="hint"></div></div>
+<div class="card"><h3>Import a saved profile</h3><p class="hint">You can also import a friend's downloaded JSON profile.</p><input type="file" id="file" accept=".json,application/json"><button class="btn" id="import">Import profile</button><div id="importmsg" class="hint"></div></div>
+</div>
+<div class="notice">Your share code includes only the stats you entered here. It does not include your Spotify password, email address or account credentials.</div>
+</section>
+</main><footer>SPOTIFY TWIN · WRAPPED MATCHMAKER · UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH SPOTIFY</footer></div>
+<script>
+const $=id=>document.getElementById(id),ME='twinwrapped.me.v1',FS='twinwrapped.friends.v1';
+const parse=s=>[...new Map(s.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean).map(x=>[key(x),x])).values()];
+const key=s=>String(s).toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let me=load(ME,{name:'',minutes:'',topartist:'',toptrack:'',artists:[],tracks:[],genres:[],bio:''}),friends=load(FS,[]);
+function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='friends')renderFriends();if(id==='start')renderDash()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function fromForm(){return {name:$('display').value.trim()||'Anonymous listener',minutes:$('minutes').value,topartist:$('topartist').value.trim(),toptrack:$('toptrack').value.trim(),artists:parse($('artists').value),tracks:parse($('tracks').value),genres:parse($('genres').value),bio:$('bio').value.trim()}}
+function fill(){ $('display').value=me.name||'';$('minutes').value=me.minutes||'';$('topartist').value=me.topartist||'';$('toptrack').value=me.toptrack||'';$('artists').value=(me.artists||[]).join('\n');$('tracks').value=(me.tracks||[]).join('\n');$('genres').value=(me.genres||[]).join('\n');$('bio').value=me.bio||''}
+$('save').onclick=()=>{me=fromForm();store(ME,me);$('savedMsg').textContent='Your Wrapped has been saved on this device.';renderDash();renderFriends()};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderDash(){$('dash').innerHTML=`<b>${esc(me.name||'No Wrapped saved yet')}</b><p class="hint">${(me.artists||[]).length} artists · ${(me.tracks||[]).length} tracks · ${(me.genres||[]).length} genres</p><div class="stat">${friends.length}</div><small class="hint">FRIENDS COMPARED</small>`}
+function intersection(a,b){const bs=new Set(b.map(key));return a.filter(x=>bs.has(key(x)))}
+function metric(a,b){const aa=a.map(key),bb=b.map(key),common=intersection(a,b);const union=new Set([...aa,...bb]).size;return {score:union?common.length/union:0,common}}
+function compare(a,b){
+ const artists=metric(a.artists||[],b.artists||[]),tracks=metric(a.tracks||[],b.tracks||[]),genres=metric(a.genres||[],b.genres||[]);
+ const topArtist=!!a.topartist&&!!b.topartist&&key(a.topartist)===key(b.topartist);
+ const topTrack=!!a.toptrack&&!!b.toptrack&&key(a.toptrack)===key(b.toptrack);
+ // Artist and track overlap lead; genres add a lighter signal. No overlap in an empty category is not counted.
+ let weighted=0,weights=0;
+ [[artists,.45],[tracks,.35],[genres,.15]].forEach(([m,w])=>{if((m.common.length||((a===b)))|| (m===artists&&(a.artists||[]).length&&(b.artists||[]).length) || (m===tracks&&(a.tracks||[]).length&&(b.tracks||[]).length) || (m===genres&&(a.genres||[]).length&&(b.genres||[]).length)){weighted+=m.score*w;weights+=w}});
+ if(a.topartist&&b.topartist){weighted+=(topArtist?1:0)*.04;weights+=.04}
+ if(a.toptrack&&b.toptrack){weighted+=(topTrack?1:0)*.01;weights+=.01}
+ const score=weights?Math.round(weighted/weights*100):0;
+ return {score,artists:artists.common,tracks:tracks.common,genres:genres.common,topArtist,topTrack};
+}
+function renderFriends(){
+ if(!friends.length){$('friendlist').className='empty';$('friendlist').textContent='No friends added yet. Swap Wrapped codes to get started.';$('best').className='empty';$('best').textContent='Save your Wrapped and add a friend to reveal your closest match.';return}
+ const ranked=friends.map(f=>({...f,result:compare(me,f)})).sort((a,b)=>b.result.score-a.result.score);
+ const b=ranked[0],r=b.result;
+ $('best').className='';$('best').innerHTML=`<div class="heroresult"><div class="kicker">YOUR 2026 LISTENING TWIN</div><div class="bigscore">${r.score}%</div><b>${esc(b.name)}</b><p style="color:#f0ddeb;margin:5px 0">Your closest Wrapped match.</p></div><h3 style="margin-top:16px">You have in common</h3><div class="two"><div><b>Artists</b><p>${chips(r.artists)}</p></div><div><b>Tracks</b><p>${chips(r.tracks)}</p></div><div><b>Genres</b><p>${chips(r.genres)}</p></div><div><b>Wrapped superlatives</b><p class="hint">${r.topArtist?'Same No. 1 artist · ':''}${r.topTrack?'Same No. 1 track':'Different top picks'}</p></div></div>`;
+ $('friendlist').className='';$('friendlist').innerHTML=ranked.map(f=>`<div class="match"><div><b>${esc(f.name)}</b><div class="hint">${f.result.artists.length} shared artists · ${f.result.tracks.length} shared tracks · ${f.result.genres.length} shared genres</div><div class="meter"><span style="width:${f.result.score}%"></span></div></div><div class="score">${f.result.score}%<br><button class="btn ghost" style="padding:5px 9px;font-size:11px" data-del="${esc(f.id)}">Remove</button></div></div>`).join('');
+ document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{friends=friends.filter(f=>f.id!==x.dataset.del);store(FS,friends);renderFriends()});
+}
+function chips(a){return a.length?a.map(x=>`<span class="pill">${esc(x)}</span>`).join(''):'<span class="hint">No overlap yet</span>'}
+function encode(p){const obj={type:'spotify-twin-wrapped',version:1,id:crypto.randomUUID(),...p};return 'TWINWRAPPED1.'+btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}
+function decode(s){if(!s.startsWith('TWINWRAPPED1.'))throw Error('That code does not start with TWINWRAPPED1.');const p=JSON.parse(decodeURIComponent(escape(atob(s.slice(13)))));if(p.type!=='spotify-twin-wrapped'||!Array.isArray(p.artists)||!Array.isArray(p.tracks)||!Array.isArray(p.genres))throw Error('This does not look like a valid Wrapped profile.');return p}
+$('add').onclick=()=>{try{const f=decode($('friendcode').value.trim());if(friends.some(x=>x.id===f.id))throw Error('You already added this friend.');friends.push(f);store(FS,friends);$('friendcode').value='';$('addmsg').textContent='Friend added — your matches are ready.';renderFriends()}catch(e){$('addmsg').textContent=e.message}};
+$('generate').onclick=()=>{if(!me.name||!(me.artists||[]).length){$('sharemsg').textContent='Save your Wrapped and add at least one artist first.';return}$('sharecode').value=encode(me);$('sharemsg').textContent='Code generated. Send it privately to a friend.'};
+$('copy').onclick=async()=>{if(!$('sharecode').value){$('sharemsg').textContent='Generate your code first.';return}try{await navigator.clipboard.writeText($('sharecode').value);$('sharemsg').textContent='Copied!'}catch{$('sharecode').select();$('sharemsg').textContent='Select and copy the code.'}};
+$('download').onclick=()=>{if(!me.name){$('sharemsg').textContent='Save your Wrapped first.';return}const blob=new Blob([JSON.stringify(me,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-wrapped-profile.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=async()=>{const f=$('file').files[0];if(!f){$('importmsg').textContent='Choose a JSON profile file first.';return}try{const p=JSON.parse(await f.text());if(!p.name||!Array.isArray(p.artists)||!Array.isArray(p.tracks)||!Array.isArray(p.genres))throw Error();p.id=crypto.randomUUID();friends.push(p);store(FS,friends);$('importmsg').textContent='Friend imported successfully.';renderFriends()}catch{$('importmsg').textContent='That file is not a valid Wrapped profile.'}};
+fill();renderDash();renderFriends();
+</script></body></html>
